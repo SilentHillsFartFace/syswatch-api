@@ -1,0 +1,1249 @@
+{
+  "uid": "syswatch-api",
+  "title": "SysWatch-API — Supervision système",
+  "tags": [
+    "syswatch",
+    "supervision"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "host",
+        "label": "Hôte",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "cg5uo6k6ya1hcd"
+        },
+        "query": {
+          "refId": "host",
+          "queryType": "table",
+          "queryText": "SELECT DISTINCT hostname FROM host_metrics ORDER BY 1",
+          "rawQueryText": "SELECT DISTINCT hostname FROM host_metrics ORDER BY 1",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {}
+      },
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "cg5uo6k6ya1hcd"
+        },
+        "query": {
+          "refId": "service",
+          "queryType": "table",
+          "queryText": "SELECT DISTINCT service_name FROM service_health ORDER BY 1",
+          "rawQueryText": "SELECT DISTINCT service_name FROM service_health ORDER BY 1",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "allValue": "%"
+      },
+      {
+        "name": "mountpoint",
+        "label": "Point de montage",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "cg5uo6k6ya1hcd"
+        },
+        "query": {
+          "refId": "mountpoint",
+          "queryType": "table",
+          "queryText": "SELECT DISTINCT mountpoint FROM disk_partitions ORDER BY 1",
+          "rawQueryText": "SELECT DISTINCT mountpoint FROM disk_partitions ORDER BY 1",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": false,
+        "includeAll": true,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "allValue": "%"
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "CPU global",
+      "type": "gauge",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT cpu_pct AS value FROM host_metrics WHERE hostname = '$host' ORDER BY timestamp DESC LIMIT 1",
+          "rawQueryText": "SELECT cpu_pct AS value FROM host_metrics WHERE hostname = '$host' ORDER BY timestamp DESC LIMIT 1",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "red",
+                "value": 98
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 2,
+      "title": "RAM utilisée",
+      "type": "gauge",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT ram_pct AS value FROM host_metrics WHERE hostname = '$host' ORDER BY timestamp DESC LIMIT 1",
+          "rawQueryText": "SELECT ram_pct AS value FROM host_metrics WHERE hostname = '$host' ORDER BY timestamp DESC LIMIT 1",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "red",
+                "value": 98
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 3,
+      "title": "Disque le plus rempli",
+      "type": "gauge",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT MAX(usage_pct) AS value FROM disk_partitions WHERE hostname = '$host' AND mountpoint LIKE '$mountpoint' AND timestamp = (SELECT MAX(timestamp) FROM disk_partitions WHERE hostname = '$host')",
+          "rawQueryText": "SELECT MAX(usage_pct) AS value FROM disk_partitions WHERE hostname = '$host' AND mountpoint LIKE '$mountpoint' AND timestamp = (SELECT MAX(timestamp) FROM disk_partitions WHERE hostname = '$host')",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 85
+              },
+              {
+                "color": "red",
+                "value": 95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      }
+    },
+    {
+      "id": 4,
+      "title": "SLA global (fenêtre 24 h)",
+      "type": "stat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT ROUND(100.0 * SUM(healthy_checks) / SUM(total_checks), 2) AS sla FROM service_sla WHERE hostname = '$host' AND service_name LIKE '$service' AND timestamp = (SELECT MAX(timestamp) FROM service_sla WHERE hostname = '$host')",
+          "rawQueryText": "SELECT ROUND(100.0 * SUM(healthy_checks) / SUM(total_checks), 2) AS sla FROM service_sla WHERE hostname = '$host' AND service_name LIKE '$service' AND timestamp = (SELECT MAX(timestamp) FROM service_sla WHERE hostname = '$host')",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 95
+              },
+              {
+                "color": "green",
+                "value": 99
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Jours restants — certificats SSL",
+      "type": "stat",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT service_name, ssl_days_left AS jours FROM service_health WHERE id IN (SELECT MAX(id) FROM service_health WHERE hostname = '$host' AND service_name LIKE '$service' AND ssl_days_left IS NOT NULL GROUP BY service_name)",
+          "rawQueryText": "SELECT service_name, ssl_days_left AS jours FROM service_health WHERE id IN (SELECT MAX(id) FROM service_health WHERE hostname = '$host' AND service_name LIKE '$service' AND ssl_days_left IS NOT NULL GROUP BY service_name)",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "d",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "green",
+                "value": 15
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [],
+          "values": true,
+          "fields": "/^jours$/"
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 6,
+      "title": "CPU (%) et Load Average",
+      "type": "timeseries",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "time series",
+          "queryText": "SELECT timestamp AS time, cpu_pct, load_1m, load_5m, load_15m FROM host_metrics WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "rawQueryText": "SELECT timestamp AS time, cpu_pct, load_1m, load_5m, load_15m FROM host_metrics WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "load_1m"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Load average"
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    8
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "load_5m"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Load average"
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    8
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "load_15m"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Load average"
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    8
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 7,
+      "title": "I/O disque (Mo/s) et IOPS",
+      "type": "timeseries",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "time series",
+          "queryText": "SELECT timestamp AS time, disk_read_mb_s AS lecture_mo_s, disk_write_mb_s AS ecriture_mo_s, disk_read_iops AS iops_lecture, disk_write_iops AS iops_ecriture FROM host_metrics WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "rawQueryText": "SELECT timestamp AS time, disk_read_mb_s AS lecture_mo_s, disk_write_mb_s AS ecriture_mo_s, disk_read_iops AS iops_lecture, disk_write_iops AS iops_ecriture FROM host_metrics WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MBs",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "iops_lecture"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "IOPS"
+              },
+              {
+                "id": "unit",
+                "value": "iops"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    8
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "iops_ecriture"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "IOPS"
+              },
+              {
+                "id": "unit",
+                "value": "iops"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    8
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 8,
+      "title": "Mémoire : RAM et Swap (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "time series",
+          "queryText": "SELECT timestamp AS time, ram_pct, swap_pct FROM host_metrics WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "rawQueryText": "SELECT timestamp AS time, ram_pct, swap_pct FROM host_metrics WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "red",
+                "value": 98
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": []
+    },
+    {
+      "id": 9,
+      "title": "Occupation des disques (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 13,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT timestamp AS time, mountpoint, usage_pct FROM disk_partitions WHERE hostname = '$host' AND mountpoint LIKE '$mountpoint' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "rawQueryText": "SELECT timestamp AS time, mountpoint, usage_pct FROM disk_partitions WHERE hostname = '$host' AND mountpoint LIKE '$mountpoint' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 85
+              },
+              {
+                "color": "red",
+                "value": 95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "mountpoint"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Partitions (dernier relevé)",
+      "type": "bargauge",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 13,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT mountpoint, usage_pct FROM disk_partitions WHERE hostname = '$host' AND mountpoint LIKE '$mountpoint' AND timestamp = (SELECT MAX(timestamp) FROM disk_partitions WHERE hostname = '$host') ORDER BY usage_pct DESC",
+          "rawQueryText": "SELECT mountpoint, usage_pct FROM disk_partitions WHERE hostname = '$host' AND mountpoint LIKE '$mountpoint' AND timestamp = (SELECT MAX(timestamp) FROM disk_partitions WHERE hostname = '$host') ORDER BY usage_pct DESC",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 85
+              },
+              {
+                "color": "red",
+                "value": 95
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [],
+          "values": true,
+          "fields": "/^usage_pct$/"
+        },
+        "orientation": "horizontal",
+        "displayMode": "gradient"
+      }
+    },
+    {
+      "id": 11,
+      "title": "Disponibilité des services (UP / DOWN)",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT timestamp AS time, service_name, is_healthy AS etat FROM service_health WHERE hostname = '$host' AND service_name LIKE '$service' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "rawQueryText": "SELECT timestamp AS time, service_name, is_healthy AS etat FROM service_health WHERE hostname = '$host' AND service_name LIKE '$service' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom"
+        }
+      },
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "service_name"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Temps de réponse des services (TTFB, ms)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT timestamp AS time, service_name, response_time_ms FROM service_health WHERE hostname = '$host' AND service_name LIKE '$service' AND response_time_ms IS NOT NULL AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "rawQueryText": "SELECT timestamp AS time, service_name, response_time_ms FROM service_health WHERE hostname = '$host' AND service_name LIKE '$service' AND response_time_ms IS NOT NULL AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "service_name"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Top processus actifs (dernier relevé)",
+      "type": "table",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT pid AS PID, name AS Nom, status AS Etat, ROUND(cpu_pct, 1) AS 'CPU %', ROUND(rss_mb, 1) AS 'RAM Mo', num_threads AS Threads, open_files AS 'Fichiers ouverts', source AS Source FROM process_metrics WHERE hostname = '$host' AND timestamp = (SELECT MAX(timestamp) FROM process_metrics WHERE hostname = '$host') ORDER BY cpu_pct DESC, rss_mb DESC",
+          "rawQueryText": "SELECT pid AS PID, name AS Nom, status AS Etat, ROUND(cpu_pct, 1) AS 'CPU %', ROUND(rss_mb, 1) AS 'RAM Mo', num_threads AS Threads, open_files AS 'Fichiers ouverts', source AS Source FROM process_metrics WHERE hostname = '$host' AND timestamp = (SELECT MAX(timestamp) FROM process_metrics WHERE hostname = '$host') ORDER BY cpu_pct DESC, rss_mb DESC",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU %"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 50
+                    },
+                    {
+                      "color": "red",
+                      "value": 80
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RAM Mo"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decmbytes"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "CPU %",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "title": "Incidents (seuils dépassés)",
+      "type": "table",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "cg5uo6k6ya1hcd"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "cg5uo6k6ya1hcd"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT timestamp AS time, severity AS Severite, category AS Categorie, resource_name AS Ressource, metric_value AS Valeur, threshold_value AS Seuil, description AS Description FROM system_incidents WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp DESC LIMIT 200",
+          "rawQueryText": "SELECT timestamp AS time, severity AS Severite, category AS Categorie, resource_name AS Ressource, metric_value AS Valeur, threshold_value AS Seuil, description AS Description FROM system_incidents WHERE hostname = '$host' AND timestamp BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY timestamp DESC LIMIT 200",
+          "timeColumns": [
+            "time",
+            "ts"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Severite"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "WARNING": {
+                        "color": "orange",
+                        "index": 0
+                      },
+                      "CRITICAL": {
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ]
+}

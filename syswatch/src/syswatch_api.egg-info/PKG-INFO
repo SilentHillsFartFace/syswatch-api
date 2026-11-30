@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: syswatch-api
+Version: 1.0.0
+Summary: SysWatch-API : agent de supervision système + collecteur SQLite + Grafana
+Requires-Python: >=3.10
+Requires-Dist: psutil>=5.9
+Requires-Dist: PyYAML>=6.0

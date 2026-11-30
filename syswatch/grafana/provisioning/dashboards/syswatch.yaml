@@ -1,0 +1,10 @@
+# Copier dans <Grafana>\conf\provisioning\dashboards\ et adapter "path" au dossier grafana\ du projet.
+apiVersion: 1
+providers:
+  - name: SysWatch
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: C:/syswatch/grafana          # dossier contenant dashboard.json

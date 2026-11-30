@@ -1,0 +1,80 @@
+# =============================================================
+# SysWatch-API - configuration unique (agent + collecteur)
+# Les chemins relatifs sont résolus par rapport à CE fichier.
+# Le jeton peut aussi être fourni par la variable d'environnement
+# SYSWATCH_API_TOKEN (prioritaire sur la valeur ci-dessous).
+# =============================================================
+
+logging:
+  level: INFO
+  # {component} est remplacé par "agent" ou "collector" : deux processus
+  # ne doivent pas partager un fichier rotatif sous Windows.
+  file: logs/app-{component}.log
+  max_bytes: 1048576        # 1 Mo avant rotation
+  backup_count: 5
+
+agent:
+  hostname: ""              # vide = nom de la machine
+  collector_url: http://127.0.0.1:8765/ingest
+  api_token: change-me
+  send_timeout_s: 5
+  send_interval_s: 2        # fréquence d'envoi des lots au collecteur
+  batch_size: 200
+  buffer_max_messages: 5000 # tampon mémoire si le collecteur est injoignable
+
+  host_interval_s: 5        # CPU / RAM / disque / I/O (spécification : 5 s)
+  process_interval_s: 5
+  health_interval_s: 30
+
+  processes:
+    # Expressions régulières (insensibles à la casse) appliquées au nom du processus
+    watched:
+      - python
+      - grafana
+      - nginx
+      - postgres
+    top_n: 5
+
+  services:
+    # type http : GET + code attendu + TTFB + clé JSON + validité SSL
+    - name: grafana
+      type: http
+      url: http://localhost:3000/api/health
+      expected_status: 200
+      timeout_s: 5
+      json_key: database       # optionnel : clé attendue dans la réponse JSON
+      json_expected: ok        # optionnel : valeur attendue pour cette clé
+    - name: example-https
+      type: http
+      url: https://example.com/
+      expected_status: 200
+      timeout_s: 8
+      verify_ssl: true
+    # type tcp : simple connexion (ex. base de données)
+    # - name: postgres
+    #   type: tcp
+    #   url: tcp://127.0.0.1:5432
+
+collector:
+  host: 127.0.0.1           # 0.0.0.0 pour accepter des agents distants
+  port: 8765
+  api_token: change-me
+  max_body_bytes: 5242880
+  db_path: data/syswatch.db
+  retention_days: 7
+  purge_interval_s: 3600
+  sla_interval_s: 60
+  sla_window_hours: 24
+
+thresholds:
+  cpu_pct: 90
+  cpu_critical_pct: 98
+  ram_pct: 90
+  ram_critical_pct: 98
+  disk_pct: 85
+  disk_critical_pct: 95
+  ssl_days: 15
+  ssl_critical_days: 5
+  leak_samples: 10          # relevés consécutifs à RSS croissant
+  leak_min_growth_mb: 5     # croissance minimale sur la fenêtre
+  cooldown_s: 300           # anti-répétition d'un même incident

@@ -1,0 +1,5 @@
+psutil>=5.9
+PyYAML>=6.0
+# Développement / qualité
+pytest>=7.4
+ruff>=0.4

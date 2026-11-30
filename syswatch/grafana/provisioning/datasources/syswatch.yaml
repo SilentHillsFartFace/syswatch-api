@@ -1,0 +1,16 @@
+# Copier ce fichier dans <Grafana>\conf\provisioning\datasources\ puis redémarrer Grafana.
+# Le plugin doit être installé :  grafana cli plugins install frser-sqlite-datasource
+apiVersion: 1
+datasources:
+  - name: SysWatch SQLite
+    uid: syswatch-sqlite            # ne pas changer : référencé par dashboard.json
+    type: frser-sqlite-datasource
+    access: proxy
+    isDefault: true
+    editable: false
+    jsonData:
+      # ADAPTER : chemin ABSOLU de la base du collecteur (slashs normaux acceptés sous Windows)
+      path: C:/syswatch/data/syswatch.db
+      # Ouverture en lecture seule : Grafana ne peut jamais modifier la base
+      pathPrefix: "file:"
+      pathOptions: "mode=ro"
